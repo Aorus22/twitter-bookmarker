@@ -321,19 +321,19 @@ crash, and `docker compose down` sends `SIGTERM`, which the server drains cleanl
 
 ### The public URL
 
-<https://tw-bookmark-e41fc2b5.nadif.dev> is served by the `cloudflared.service`
+<https://tw-bookmark-e41fc2b5.alyza.my.id> is served by the `cloudflared.service`
 that was already running on this machine — nothing in this repository starts it,
 and nothing in it has to change for the address to keep working:
 
 | Piece | Value |
 |---|---|
-| Tunnel | `Laptop` (`4d98de66-…`), remotely managed |
-| Ingress rule | `tw-bookmark-e41fc2b5.nadif.dev` → `http://localhost:43121`, first in the list |
-| DNS | CNAME `tw-bookmark-e41fc2b5` → `4d98de66-….cfargotunnel.com`, proxied |
+| Tunnel | `cf-aorus` (`18b09f46-…`), remotely managed |
+| Ingress rule | `tw-bookmark-e41fc2b5.alyza.my.id` → `http://localhost:43121` |
+| DNS | CNAME `tw-bookmark-e41fc2b5` → `18b09f46-….cfargotunnel.com`, proxied |
 
-The rule sits **at the top** of that tunnel's ingress deliberately: the tunnel also
-carries a `*.nadif.dev → http://localhost:444` wildcard, and cloudflared uses the
-first matching rule, so an entry placed below it would never be reached.
+The rule sits above that tunnel's closing `* → http_status:404` entry, which is
+last by definition: cloudflared uses the first matching rule, so a catch-all above
+it would swallow the hostname.
 
 Handy consequences: it is HTTPS, which removes the cleartext warning the phone
 patch has when you point it at a LAN address, so use this URL for both the

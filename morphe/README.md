@@ -97,8 +97,10 @@ button, which is the reason this is a small patch rather than research:
 ## Saving a tweet
 
 1. **Tap** the button. With no backend set yet, the first tap is the one that
-   asks for one: it opens the settings dialog. Nothing is guessed and nothing is
-   sent.
+   asks for one: it opens the settings dialog, whose URL field already holds this
+   deployment's public address (`BookmarkerPrefs.DEFAULT_BACKEND_URL`) — only the
+   token is left to type. Nothing is sent until the dialog is saved, and an
+   address you saved yourself always wins over that default.
 2. The tweet is turned into the backend's fields (`TweetDraft`): the link, the
    profile name, the `@handle`, the text, the media URLs, and the date — see
    below for where the date comes from.
@@ -463,18 +465,18 @@ is not available for this tweet" and nothing is sent — the narrow gap left is
 tweets from before November 2010, where the fallback would be an fxtwitter lookup
 if it ever matters.
 
-**Plain HTTP, or not.** A LAN address means `http://<lan-ip>:43121`, and X ships a
-network security config that may refuse cleartext: if `HttpURLConnection` is
-blocked, the fix is to ship a `network_security_config.xml` through the resource
-patch that is already here (or replace the app's `android:networkSecurityConfig`
-attribute), then a raw socket client, then an Intent to a companion app as the
-last resort. A Cloudflare or SSH tunnel sidesteps all of it by serving HTTPS, at
-the price of the client pointing at a URL that changes whenever a quick tunnel
-restarts — a named tunnel avoids that — and of the backend asking for a password
-that a phone cannot type into a dialog (see the root README, "A tunnel is a third
-way in"). Over a tunnel the patch therefore needs its token field filled in: it
-sends `Authorization: Bearer <that value>`, which is accepted in place of the
-browser's dialog. Neither path has been exercised from the phone yet.
+**Plain HTTP, or not.** The pre-filled address is the named Cloudflare tunnel
+(`https://tw-bookmark-e41fc2b5.alyza.my.id`, root README "The public URL"), which
+serves HTTPS and therefore avoids X's network security config entirely. A LAN
+address means `http://<lan-ip>:43121`, and that config may refuse cleartext: if
+`HttpURLConnection` is blocked, the fix is to ship a `network_security_config.xml`
+through the resource patch that is already here (or replace the app's
+`android:networkSecurityConfig` attribute), then a raw socket client, then an
+Intent to a companion app as the last resort. Over the tunnel the backend asks for
+a password that a phone cannot type into a dialog, so the patch's token field
+must be filled in: it sends `Authorization: Bearer <that value>`, which is accepted
+in place of the browser's dialog. Neither path has been exercised from the phone
+yet.
 
 ## Building
 

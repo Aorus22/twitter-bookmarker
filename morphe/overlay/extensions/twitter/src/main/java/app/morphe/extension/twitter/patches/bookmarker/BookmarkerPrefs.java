@@ -28,6 +28,17 @@ public final class BookmarkerPrefs {
 
     private static final String FILE_NAME = "twb_settings";
     private static final String KEY_BACKEND_URL = "backend_url";
+
+    /**
+     * Where the backend is when the user has not typed an address yet.
+     *
+     * <p>The archive is served over a Cloudflare tunnel with a stable hostname, so
+     * the public HTTPS address is a constant of this deployment rather than
+     * something each install has to discover. It is only a fallback: an address
+     * the user saved always wins, and a LAN or loopback address still works when
+     * typed in.
+     */
+    public static final String DEFAULT_BACKEND_URL = "https://tw-bookmark-e41fc2b5.alyza.my.id";
     private static final String KEY_BACKEND_TOKEN = "backend_token";
     private static final String KEY_COLLECTIONS_JSON = "collections_json";
     private static final String KEY_COLLECTIONS_AT = "collections_at";
@@ -42,6 +53,20 @@ public final class BookmarkerPrefs {
     /** The address as the user typed it, normalized, or "" when unset. */
     public static String backendUrl() {
         return BookmarkerApi.normalizeBaseUrl(prefs().getString(KEY_BACKEND_URL, ""));
+    }
+
+    /**
+     * What the settings field starts out holding: the saved address, or
+     * {@link #DEFAULT_BACKEND_URL} when nothing has been saved yet.
+     *
+     * <p>Only the editor uses this. {@link #backendUrl()} stays empty until the
+     * user actually saves, so {@link #isConfigured()} still means "someone chose
+     * an address" and the first tap still opens the dialog — which now needs only
+     * the token typed into it.
+     */
+    public static String backendUrlOrDefault() {
+        String saved = backendUrl();
+        return saved.isEmpty() ? DEFAULT_BACKEND_URL : saved;
     }
 
     /** The bearer token, or "" — which means "send no Authorization header". */

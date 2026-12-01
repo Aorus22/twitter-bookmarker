@@ -46,7 +46,7 @@ public final class BookmarkerSettingsDialog {
     /** X's accent blue; the dialog's theme supplies neither a link colour nor a hint. */
     private static final int COLOR_ACCENT = 0xFF1D9BF0;
 
-    private static final String HINT_URL = "http://192.168.1.13:43121 or a tunnel URL";
+    private static final String HINT_URL = "https://tw-bookmark-e41fc2b5.alyza.my.id or a LAN address";
     private static final String HINT_TOKEN = "leave empty when the backend needs none";
 
     private static AlertDialog current;
@@ -78,7 +78,7 @@ public final class BookmarkerSettingsDialog {
         urlInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         urlInput.setSingleLine(true);
         urlInput.setHint(HINT_URL);
-        urlInput.setText(BookmarkerPrefs.backendUrl());
+        urlInput.setText(BookmarkerPrefs.backendUrlOrDefault());
         layout.addView(urlInput);
 
         TextView tokenLabel = new TextView(context);

@@ -39,6 +39,18 @@ public final class BookmarkerPrefs {
      * typed in.
      */
     public static final String DEFAULT_BACKEND_URL = "https://tw-bookmark-e41fc2b5.alyza.my.id";
+
+    /**
+     * The address this deployment used to answer on, kept only to recognise it.
+     *
+     * <p>The domain moved: {@code nadif.dev} no longer delegates to Cloudflare, so
+     * that hostname resolves to a parking page whose TLS edge rejects the name with
+     * alert 112 ({@code TLSV1_ALERT_UNRECOGNIZED_NAME}). An install that saved the
+     * old address before the move would otherwise keep failing with an error that
+     * says nothing about the real cause.
+     */
+    private static final String LEGACY_HOST = "tw-bookmark-e41fc2b5.nadif.dev";
+
     private static final String KEY_BACKEND_TOKEN = "backend_token";
     private static final String KEY_COLLECTIONS_JSON = "collections_json";
     private static final String KEY_COLLECTIONS_AT = "collections_at";
@@ -52,7 +64,25 @@ public final class BookmarkerPrefs {
 
     /** The address as the user typed it, normalized, or "" when unset. */
     public static String backendUrl() {
-        return BookmarkerApi.normalizeBaseUrl(prefs().getString(KEY_BACKEND_URL, ""));
+        String saved = BookmarkerApi.normalizeBaseUrl(prefs().getString(KEY_BACKEND_URL, ""));
+        // A saved address on the hostname this deployment has left behind cannot
+        // work, and the failure it produces (alert 112 from the parking edge) does
+        // not name the real cause. Migrating it here means every caller — the save
+        // flow, the cache, the gallery — stops asking the dead host for anything,
+        // without the user having to find the settings dialog first.
+        if (saved.contains(LEGACY_HOST)) {
+            String migrated = BookmarkerApi.normalizeBaseUrl(
+                    saved.replace(LEGACY_HOST, hostOf(DEFAULT_BACKEND_URL)));
+            prefs().edit().putString(KEY_BACKEND_URL, migrated).apply();
+            return migrated;
+        }
+        return saved;
+    }
+
+    /** The host[:port] of an absolute URL; "" when it has none. */
+    private static String hostOf(String url) {
+        int scheme = url.indexOf("://");
+        return scheme < 0 ? "" : url.substring(scheme + 3);
     }
 
     /**

@@ -169,7 +169,7 @@ func NewServerWithOptions(store BookmarkStore, log *logging.Logger, opts Options
 	return withExtensionCORS(
 		withBasicAuth(
 			withToken(mux, config.Token(), trustLoopback),
-			user, password, basicAuth, trustLoopback,
+			mux, user, password, basicAuth, trustLoopback,
 		),
 	)
 }
@@ -273,14 +273,18 @@ func bearerMatches(expected, header string) bool {
 // and any script keep working through the tunnel while browsers get the dialog.
 // enabled comes from config.BasicAuth and is true even for a malformed value: the
 // failure mode of a typo must be a challenge, not an open gallery.
-func withBasicAuth(next http.Handler, user, password string, enabled, trustLoopback bool) http.Handler {
+func withBasicAuth(next, authenticated http.Handler, user, password string, enabled, trustLoopback bool) http.Handler {
 	if !enabled {
 		return next
 	}
 	token := config.Token()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == healthPath || (trustLoopback && isDirectRequest(r)) || credentialsAccepted(r, token, user, password) {
+		if r.URL.Path == healthPath || (trustLoopback && isDirectRequest(r)) {
 			next.ServeHTTP(w, r)
+			return
+		}
+		if credentialsAccepted(r, token, user, password) {
+			authenticated.ServeHTTP(w, r)
 			return
 		}
 		w.Header().Set("WWW-Authenticate", `Basic realm="twitter-bookmarker", charset="UTF-8"`)

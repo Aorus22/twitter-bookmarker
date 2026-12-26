@@ -160,3 +160,42 @@ func TestMalformedBasicAuthFailsClosed(t *testing.T) {
 		})
 	}
 }
+
+func TestBasicAuthWorksWhenLoopbackDisabledAndBearerConfigured(t *testing.T) {
+	t.Setenv(config.EnvBasicAuth, testBasicUser+":"+testBasicPass)
+	t.Setenv(config.EnvToken, "s3cret-token")
+	trustLoopback := false
+	handler := api.NewServerWithOptions(emptyStore{}, logging.Discard(), api.Options{
+		TrustLoopback: &trustLoopback,
+	})
+
+	// Valid Basic Auth must pass even when TrustLoopback=false and Bearer token is set.
+	req := httptest.NewRequest(http.MethodGet, "/v1/index", nil)
+	req.RemoteAddr = loopbackPeer
+	req.Header.Set("Authorization", basicHeader(testBasicUser, testBasicPass))
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("basic auth with TrustLoopback=false = %d, want 200 (WWW-Authenticate: %q)",
+			rec.Code, rec.Header().Get("WWW-Authenticate"))
+	}
+
+	// Valid Bearer token must also pass.
+	req = httptest.NewRequest(http.MethodGet, "/v1/index", nil)
+	req.RemoteAddr = loopbackPeer
+	req.Header.Set("Authorization", "Bearer s3cret-token")
+	rec = httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("bearer auth with TrustLoopback=false = %d, want 200", rec.Code)
+	}
+
+	// No credentials must be rejected with Basic challenge.
+	req = httptest.NewRequest(http.MethodGet, "/v1/index", nil)
+	req.RemoteAddr = loopbackPeer
+	rec = httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("no auth with TrustLoopback=false = %d, want 401", rec.Code)
+	}
+}

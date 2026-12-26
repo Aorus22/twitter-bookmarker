@@ -19,6 +19,10 @@
       "dest": "/backend/api/index.go"
     },
     {
+      "src": "^/(assets/.*|favicon\\.svg)$",
+      "dest": "/web/$1"
+    },
+    {
       "handle": "filesystem"
     },
     {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"twitter-bookmarker/internal/dbtest"
+	"twitter-bookmarker/tests/testkit/dbtest"
 	"twitter-bookmarker/internal/model"
 	"twitter-bookmarker/internal/storage"
 )

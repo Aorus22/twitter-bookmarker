@@ -3,7 +3,7 @@ package gallery_test
 import (
 	"testing"
 
-	"twitter-bookmarker/internal/dbtest"
+	"twitter-bookmarker/tests/testkit/dbtest"
 )
 
 // TestCollectionsFollowTheStoredOrder is the ordering contract after the backend

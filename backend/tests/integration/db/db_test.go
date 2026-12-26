@@ -12,7 +12,7 @@ import (
 
 	"twitter-bookmarker/internal/config"
 	"twitter-bookmarker/internal/db"
-	"twitter-bookmarker/internal/dbtest"
+	"twitter-bookmarker/tests/testkit/dbtest"
 )
 
 // openRW opens the database inside a fresh temp directory.

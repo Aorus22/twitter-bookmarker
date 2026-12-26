@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"twitter-bookmarker/internal/dbtest"
+	"twitter-bookmarker/tests/testkit/dbtest"
 	"twitter-bookmarker/internal/gallery"
 	"twitter-bookmarker/internal/logging"
 )

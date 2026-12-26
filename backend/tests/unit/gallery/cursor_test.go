@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"twitter-bookmarker/internal/dbtest"
+	"twitter-bookmarker/tests/testkit/dbtest"
 	"twitter-bookmarker/internal/gallery"
 )
 

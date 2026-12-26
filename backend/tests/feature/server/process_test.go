@@ -1,4 +1,4 @@
-package main
+package server_test
 
 import (
 	"bytes"
@@ -21,7 +21,7 @@ import (
 
 	"twitter-bookmarker/internal/config"
 	"twitter-bookmarker/internal/db"
-	"twitter-bookmarker/internal/dbtest"
+	"twitter-bookmarker/tests/testkit/dbtest"
 	"twitter-bookmarker/internal/model"
 )
 
@@ -44,7 +44,7 @@ func TestMain(m *testing.M) {
 	serverBin = filepath.Join(buildDir, "twitter-bookmarker-server")
 
 	ctx, cancel := context.WithTimeout(context.Background(), procBuildTimeout)
-	build := exec.CommandContext(ctx, "go", "build", "-o", serverBin, ".")
+	build := exec.CommandContext(ctx, "go", "build", "-o", serverBin, "twitter-bookmarker/cmd/server")
 	out, err := build.CombinedOutput()
 	cancel()
 	if err != nil {
@@ -428,13 +428,15 @@ func TestProcessHelpFlag(t *testing.T) {
 			// from the temp home this test asserts about.
 			t.Setenv(config.EnvDir, "")
 
-			var out bytes.Buffer
-			if err := run([]string{arg}, &out); err != nil {
-				t.Fatalf("run(%s) error = %v, want nil", arg, err)
+			cmd := exec.Command(serverBin, arg)
+			cmd.Env = append(os.Environ(), "HOME="+home, config.EnvDir+"=")
+			outBytes, err := cmd.Output()
+			if err != nil {
+				t.Fatalf("%s %s error = %v, want nil", serverBin, arg, err)
 			}
 
-			usage := out.String()
-			for _, want := range []string{"Usage:", serverName, config.DefaultAddr(), config.DBName, config.EnvDir, config.DirName} {
+			usage := string(outBytes)
+			for _, want := range []string{"Usage:", "twitter-bookmarker-server", config.DefaultAddr(), config.DBName, config.EnvDir, config.DirName} {
 				if !strings.Contains(usage, want) {
 					t.Errorf("usage text missing %q:\n%s", want, usage)
 				}
